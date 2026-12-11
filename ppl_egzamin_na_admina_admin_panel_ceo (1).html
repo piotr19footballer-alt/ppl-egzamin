@@ -1,0 +1,1559 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PPL — Rekrutacja na Admina | Polish Professional League</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    body {
+      background-color: #080b14;
+      color: #f8fafc;
+      min-height: 100vh;
+      overflow-x: hidden;
+      background-image:
+        radial-gradient(circle at 12% 15%, rgba(220, 38, 38, 0.22), transparent 38%),
+        radial-gradient(circle at 88% 12%, rgba(255, 255, 255, 0.10), transparent 34%),
+        radial-gradient(circle at 80% 85%, rgba(245, 158, 11, 0.14), transparent 40%),
+        radial-gradient(circle at 20% 85%, rgba(56, 189, 248, 0.10), transparent 38%);
+    }
+
+    /* Flaga narodowa u góry */
+    .pl-ribbon {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, #ffffff 0%, #ffffff 50%, #dc2626 50%, #dc2626 100%);
+      z-index: 100;
+      box-shadow: 0 2px 12px rgba(220, 38, 38, 0.55);
+    }
+
+    /* Kolorowy pasek przewijania */
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: #0c101d; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb {
+      background: linear-gradient(180deg, #ffffff, #dc2626);
+      border-radius: 999px;
+    }
+
+    /* Szklane karty z kolorową poświatą */
+    .glass-card {
+      background: linear-gradient(160deg, rgba(20, 26, 43, 0.92) 0%, rgba(13, 17, 29, 0.96) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(12px);
+    }
+
+    .ppl-banner-header {
+      background: linear-gradient(125deg, #ffffff 0%, #f1f5f9 36%, #dc2626 36.4%, #991b1b 100%);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .ppl-banner-header::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 85% 20%, rgba(255, 255, 255, 0.25), transparent 50%);
+      pointer-events: none;
+    }
+
+    /* Animowany przycisk startu */
+    .btn-ppl-red {
+      background: linear-gradient(135deg, #ef4444 0%, #dc2626 55%, #b91c1c 100%);
+      color: #ffffff;
+      box-shadow: 0 8px 24px rgba(220, 38, 38, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+      transition: all 0.2s ease;
+    }
+    .btn-ppl-red:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 30px rgba(239, 68, 68, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    }
+    .btn-ppl-red:active {
+      transform: translateY(0);
+    }
+
+    /* Odznaki ról Discorda */
+    .discord-role {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.2px;
+      white-space: nowrap;
+    }
+
+    .role-admin-blue {
+      background: rgba(56, 189, 248, 0.16);
+      color: #38bdf8;
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.18);
+    }
+
+    .role-trial-green {
+      background: rgba(34, 197, 94, 0.16);
+      color: #4ade80;
+      border: 1px solid rgba(34, 197, 94, 0.45);
+      box-shadow: 0 0 14px rgba(34, 197, 94, 0.18);
+    }
+
+    .role-support-emerald {
+      background: rgba(16, 185, 129, 0.14);
+      color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.35);
+    }
+
+    .role-ceo-gold {
+      background: rgba(245, 158, 11, 0.18);
+      color: #fbbf24;
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      box-shadow: 0 0 16px rgba(245, 158, 11, 0.2);
+    }
+
+    /* Przyciski Prawda / Fałsz */
+    .tf-choice {
+      transition: all 0.18s ease;
+      background: rgba(10, 14, 24, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+    .tf-choice:hover {
+      border-color: rgba(255, 255, 255, 0.3);
+      background: rgba(24, 32, 54, 0.95);
+    }
+    .tf-choice.active-true {
+      background: linear-gradient(135deg, rgba(22, 163, 74, 0.28), rgba(34, 197, 94, 0.14));
+      border-color: #22c55e;
+      color: #86efac;
+      box-shadow: 0 0 20px rgba(34, 197, 94, 0.25);
+    }
+    .tf-choice.active-false {
+      background: linear-gradient(135deg, rgba(220, 38, 38, 0.28), rgba(239, 68, 68, 0.14));
+      border-color: #ef4444;
+      color: #fca5a5;
+      box-shadow: 0 0 20px rgba(239, 68, 68, 0.25);
+    }
+
+    /* Lewy dolny przycisk Admin Panel (Tryb Kandydata) */
+    .floating-admin-btn {
+      position: fixed;
+      bottom: 18px;
+      left: 18px;
+      z-index: 80;
+      background: rgba(15, 20, 34, 0.9);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #cbd5e1;
+      backdrop-filter: blur(10px);
+      transition: all 0.2s ease;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+    }
+    .floating-admin-btn:hover {
+      background: rgba(220, 38, 38, 0.22);
+      border-color: rgba(239, 68, 68, 0.55);
+      color: #ffffff;
+      transform: translateY(-2px);
+    }
+
+    /* Toast powiadomień */
+    .toast-box {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      z-index: 200;
+      transform: translateY(120px);
+      opacity: 0;
+      transition: all 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+    }
+    .toast-box.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+  </style>
+</head>
+<body class="pt-1 pb-16">
+
+  <!-- Flaga Polski 4px na samej górze -->
+  <div class="pl-ribbon"></div>
+
+  <!-- =========================================================
+       PRZYCISK W LEWYM DOLNYM ROGU (WIDOCZNY W TRYBIE KANDYDATA)
+  ========================================================= -->
+  <button id="floating-admin-trigger" onclick="openPinModal()"
+    class="floating-admin-btn flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-extrabold tracking-wide cursor-pointer">
+    <span class="text-sm">🔒</span>
+    <span>Admin Panel</span>
+  </button>
+
+  <!-- =========================================================
+       GŁÓWNY KONTENER APLIKACJI
+  ========================================================= -->
+  <div id="app-wrapper" class="max-w-5xl mx-auto px-4 sm:px-6 pt-6 sm:pt-10">
+
+    <!-- PASEK NAWIGACJI ADMINA (POJAWIA SIĘ DOPIERO PO WPISANIU PINU 5687) -->
+    <div id="admin-topbar" class="hidden glass-card rounded-2xl p-4 mb-6 border border-amber-500/30">
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-white via-amber-400 to-red-600 p-0.5 shadow-lg">
+            <div class="w-full h-full rounded-[10px] bg-slate-950 flex items-center justify-center font-black text-sm text-white">
+              PPL
+            </div>
+          </div>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="font-black text-white text-base">Panel Oceny CEO — kaczor7079</span>
+              <span class="discord-role role-ceo-gold">@「👑」 CEO | PPL</span>
+            </div>
+            <p class="text-xs text-slate-400">Uprawnienia odblokowane • Pełny dostęp do prac, oceniania i konfiguracji</p>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="admin-tab-grading" onclick="switchAdminView('grading')"
+            class="px-4 py-2 rounded-xl text-xs font-extrabold bg-red-600 text-white shadow-lg shadow-red-600/30 cursor-pointer transition">
+            🛡️ Ocena Prac (<span id="admin-pending-count">0</span>)
+          </button>
+          <button id="admin-tab-exam" onclick="switchAdminView('exam')"
+            class="px-4 py-2 rounded-xl text-xs font-extrabold bg-slate-800 hover:bg-slate-700 text-slate-200 cursor-pointer transition">
+            📝 Widok Egzaminu
+          </button>
+          <button id="admin-tab-settings" onclick="switchAdminView('settings')"
+            class="px-4 py-2 rounded-xl text-xs font-extrabold bg-slate-800 hover:bg-slate-700 text-slate-200 cursor-pointer transition">
+            ⚙️ Pytania i Webhook
+          </button>
+          <button onclick="lockAdminPanel()"
+            class="px-3.5 py-2 rounded-xl text-xs font-extrabold bg-slate-950 hover:bg-red-950/60 border border-slate-700 text-slate-300 cursor-pointer transition">
+            🔒 Zablokuj Panel
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- =========================================================
+         WIDOK 1: EGZAMIN KANDYDATA (DOMYŚLNY START STRONY)
+    ========================================================= -->
+    <div id="view-exam">
+
+      <!-- KROK 1: REGULAMIN + NICK + PRZYCISK ROZPOCZNIJ -->
+      <div id="exam-step-1" class="glass-card rounded-3xl overflow-hidden">
+        <!-- Biało-czerwony kolorowy nagłówek PPL -->
+        <div class="ppl-banner-header px-6 py-7 sm:px-10 sm:py-8">
+          <div class="relative z-10 flex flex-wrap items-center justify-between gap-4">
+            <div class="flex items-center gap-4">
+              <div class="w-14 h-14 rounded-2xl bg-slate-950 border-2 border-white/80 flex flex-col items-center justify-center shadow-xl">
+                <span class="font-black text-white text-base tracking-wider leading-none">PPL</span>
+                <span class="w-7 h-1 bg-red-600 rounded-full mt-1"></span>
+              </div>
+              <div>
+                <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-black uppercase tracking-wider bg-slate-950/90 text-white mb-1">
+                  🇵🇱 Polish Professional League
+                </span>
+                <h1 class="text-xl sm:text-2xl font-black text-slate-950 drop-shadow-sm">
+                  Egzamin Rekrutacyjny na Admina
+                </h1>
+              </div>
+            </div>
+
+            <div class="bg-slate-950/90 backdrop-blur-md border border-white/20 rounded-2xl px-4 py-2.5 text-right">
+              <div class="text-[10px] font-bold uppercase tracking-wider text-slate-300">Do zdobycia</div>
+              <div class="text-lg font-black text-amber-400">13 Punktów</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Treść kroku 1 -->
+        <div class="p-6 sm:p-10 space-y-6">
+
+          <!-- Nagrody i ścieżka ról -->
+          <div class="rounded-2xl p-4 sm:p-5 bg-gradient-to-r from-sky-500/10 via-slate-900/80 to-emerald-500/10 border border-sky-400/25">
+            <div class="text-xs font-extrabold uppercase tracking-wider text-sky-400 mb-2">
+              🏆 Co otrzymujesz po pozytywnym zaliczeniu egzaminu?
+            </div>
+            <p class="text-sm text-slate-300 mb-3">
+              Po sprawdzeniu Twoich odpowiedzi przez CEO otrzymujesz najniższą niebieską rolę administracyjną oraz startową rangę wsparcia na serwerze Discord PPL:
+            </p>
+            <div class="flex flex-wrap items-center gap-2.5 mb-3">
+              <span class="discord-role role-admin-blue">@「💎」 Admin | PPL</span>
+              <span class="text-slate-500 font-black">+</span>
+              <span class="discord-role role-trial-green">@「📋」 Trial Support | PPL</span>
+            </div>
+            <div class="pt-3 border-t border-white/10 flex flex-wrap items-center gap-1.5 text-xs text-slate-400">
+              <span class="font-bold text-slate-300 mr-1">Ścieżka awansu:</span>
+              <span class="discord-role role-trial-green text-[11px] py-0.5">Trial Support</span>
+              <span>➔</span>
+              <span class="discord-role role-support-emerald text-[11px] py-0.5">Junior Support</span>
+              <span>➔</span>
+              <span class="discord-role role-support-emerald text-[11px] py-0.5">Support (tickety)</span>
+              <span>➔</span>
+              <span class="discord-role role-support-emerald text-[11px] py-0.5">Main Support</span>
+            </div>
+          </div>
+
+          <!-- PEŁNY REGULAMIN EGZAMINU I ADMINISTRACJI PPL -->
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <h2 class="text-sm font-black uppercase tracking-wider text-white flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-red-600 inline-block"></span>
+                Pełny Regulamin Rekrutacji i Administracji PPL
+              </h2>
+              <span class="text-[11px] font-bold text-amber-400">Przeczytaj uważnie przed startem</span>
+            </div>
+
+            <div class="h-64 overflow-y-auto rounded-2xl bg-slate-950/90 border border-slate-700/80 p-5 space-y-4 text-xs sm:text-sm text-slate-300 leading-relaxed shadow-inner">
+              <div>
+                <h3 class="font-extrabold text-white text-sm mb-1">§1. Postanowienia ogólne i bezstronność</h3>
+                <p>1.1. Niniejszy regulamin określa zasady przystąpienia do egzaminu rekrutacyjnego oraz pełnienia funkcji w administracji ligi <strong>PPL — Polish Professional League</strong>.</p>
+                <p>1.2. Każdy członek administracji zobowiązany jest do całkowitej bezstronności — zakazuje się faworyzowania własnego klubu, znajomych oraz karania graczy z powodów prywatnych.</p>
+                <p>1.3. Decyzje <strong>@「👑」 CEO | PPL</strong> oraz wyższej administracji w sprawie oceny egzaminów są ostateczne.</p>
+              </div>
+
+              <div>
+                <h3 class="font-extrabold text-white text-sm mb-1">§2. Zasady zdawania egzaminu</h3>
+                <p>2.1. Egzamin składa się z <strong>8 pytań Prawda / Fałsz</strong> (po 1 pkt) oraz <strong>5 pytań słownych</strong> (po 1 pkt). Maksymalny wynik wynosi <strong>13 punktów</strong>.</p>
+                <p>2.2. Kandydat zobowiązuje się do samodzielnego udzielania odpowiedzi. Korzystanie z pomocy innych osób, podpowiedzi na kanałach głosowych lub kopiowanie gotowych odpowiedzi skutkuje natychmiastowym unieważnieniem egzaminu i blokadą rekrutacji.</p>
+                <p>2.3. Zabrania się nagrywania, robienia zrzutów ekranu oraz udostępniania treści pytań egzaminacyjnych osobom trzecim.</p>
+              </div>
+
+              <div>
+                <h3 class="font-extrabold text-white text-sm mb-1">§3. Hierarchia ról i uprawnienia startowe</h3>
+                <p>3.1. Po zdaniu egzaminu kandydat otrzymuje rangę <strong>@「📋」 Trial Support | PPL</strong> oraz niebieską rolę <strong>@「💎」 Admin | PPL</strong>.</p>
+                <p>3.2. Osoba posiadająca rangę <strong>Trial Support | PPL</strong> przechodzi okres próbny — nie może jeszcze samodzielnie zamykać ani obsługiwać ticketów (uprawnienie to odblokowuje się dopiero od rangi <strong>@「🎫」 Support | PPL</strong>).</p>
+                <p>3.3. Sędziowanie meczów (<strong>@「⚽」 Referee | PPL</strong>) dostępne jest od rangi <strong>@「🛡️」 Main Staff | PPL</strong>, natomiast funkcja <strong>@「⚖️」 Head Referee | PPL</strong> od rangi <strong>@「🔥」 Main Moderator | PPL</strong>.</p>
+              </div>
+
+              <div>
+                <h3 class="font-extrabold text-white text-sm mb-1">§4. Poufność, kultura i konsekwencje</h3>
+                <p>4.1. Wszystkie informacje, ustalenia, ogłoszenia oraz rozmowy prowadzone na kanałach administracyjnych PPL objęte są ścisłą tajemnicą. Wynoszenie informacji poza grono sztabu kończy się natychmiastową degradacją i banem na serwerze.</p>
+                <p>4.2. Administrator reprezentuje ligę PPL — obowiązuje go wysoka kultura osobista na czacie tekstowym, głosowym oraz podczas rozgrywek meczowych.</p>
+                <p>4.3. Zaznaczenie zgody poniżej jest równoznaczne z akceptacją wszystkich powyższych punktów regulaminu.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Checkbox potwierdzenia regulaminu -->
+          <label for="reg-accept"
+            class="flex items-start gap-3.5 p-4 rounded-2xl bg-red-950/20 border border-red-500/35 hover:border-red-500/60 cursor-pointer transition">
+            <input id="reg-accept" type="checkbox"
+              class="mt-0.5 w-5 h-5 rounded accent-red-600 cursor-pointer flex-shrink-0" />
+            <span class="text-sm font-semibold text-white">
+              Potwierdzam, że przeczytałem i w pełni akceptuję <span class="text-red-400 underline">Regulamin Rekrutacji oraz Administracji PPL</span> oraz zobowiązuję się pisać egzamin samodzielnie.
+            </span>
+          </label>
+
+          <!-- Pole na nick Discord -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="cand-nick" class="block text-xs font-extrabold uppercase tracking-wider text-slate-300 mb-2">
+                Twój nick na Discordzie <span class="text-red-500">*</span>
+              </label>
+              <input id="cand-nick" type="text" placeholder="np. @twoj_nick"
+                class="w-full px-4 py-3.5 rounded-xl bg-slate-950 border border-slate-700 text-white placeholder-slate-500 text-sm font-semibold focus:outline-none focus:border-red-500 transition" />
+            </div>
+            <div>
+              <label for="cand-discord-id" class="block text-xs font-extrabold uppercase tracking-wider text-slate-300 mb-2">
+                Discord ID (opcjonalnie)
+              </label>
+              <input id="cand-discord-id" type="text" placeholder="np. 123456789012345678"
+                class="w-full px-4 py-3.5 rounded-xl bg-slate-950 border border-slate-700 text-white placeholder-slate-500 text-sm font-semibold focus:outline-none focus:border-red-500 transition" />
+            </div>
+          </div>
+
+          <!-- Komunikat błędu walidacji -->
+          <div id="step1-error" class="hidden p-3.5 rounded-xl bg-red-500/15 border border-red-500/40 text-red-300 text-xs font-bold"></div>
+
+          <!-- Przycisk Rozpocznij egzamin -->
+          <div class="pt-2">
+            <button onclick="startExam()"
+              class="btn-ppl-red w-full py-4 px-6 rounded-2xl font-black text-base tracking-wide cursor-pointer flex items-center justify-center gap-2.5">
+              <span>🚀</span>
+              <span>Potwierdzam regulamin i rozpoczynam egzamin</span>
+            </button>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- KROK 2: FORMULARZ EGZAMINU -->
+      <div id="exam-step-2" class="hidden space-y-6">
+
+        <!-- Pasek postępu i licznik czasu -->
+        <div class="sticky top-2 z-30 glass-card rounded-2xl p-4 border border-red-500/30">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-2.5">
+            <div class="flex items-center gap-2.5">
+              <span class="w-3 h-3 rounded-full bg-emerald-400 animate-pulse"></span>
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Zdający:</span>
+              <span id="live-cand-nick" class="text-sm font-black text-white">@nick</span>
+            </div>
+            <div class="flex items-center gap-3">
+              <span id="live-progress-label" class="text-xs font-extrabold text-slate-300">0 / 13 odpowiedzi</span>
+              <span id="live-timer"
+                class="px-3 py-1 rounded-full bg-red-600/20 border border-red-500/40 text-red-300 font-mono text-xs font-black">
+                00:00
+              </span>
+            </div>
+          </div>
+          <div class="w-full h-2 rounded-full bg-slate-950 overflow-hidden">
+            <div id="live-progress-bar"
+              class="h-full bg-gradient-to-r from-white via-red-500 to-amber-400 transition-all duration-300"
+              style="width: 0%"></div>
+          </div>
+        </div>
+
+        <!-- Część 1: Prawda / Fałsz -->
+        <div class="glass-card rounded-3xl p-6 sm:p-8">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-4 mb-6 border-b border-white/10">
+            <div>
+              <span class="text-[11px] font-black uppercase tracking-wider text-red-400">Część 1 z 2</span>
+              <h2 class="text-xl font-black text-white">Pytania Prawda / Fałsz</h2>
+            </div>
+            <span id="tf-badge-count" class="px-3 py-1 rounded-full bg-white/10 text-xs font-extrabold text-white">8 pytań • 8 pkt</span>
+          </div>
+          <div id="tf-questions-list" class="space-y-4"></div>
+        </div>
+
+        <!-- Część 2: Pytania słowne -->
+        <div class="glass-card rounded-3xl p-6 sm:p-8">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-4 mb-6 border-b border-white/10">
+            <div>
+              <span class="text-[11px] font-black uppercase tracking-wider text-amber-400">Część 2 z 2</span>
+              <h2 class="text-xl font-black text-white">Pytania słowne (sytuacyjne i otwarte)</h2>
+            </div>
+            <span id="open-badge-count" class="px-3 py-1 rounded-full bg-white/10 text-xs font-extrabold text-white">5 pytań • 5 pkt</span>
+          </div>
+          <div id="open-questions-list" class="space-y-4"></div>
+        </div>
+
+        <div id="step2-error" class="hidden p-4 rounded-2xl bg-red-500/15 border border-red-500/40 text-red-300 text-sm font-bold"></div>
+
+        <!-- Wysyłanie egzaminu -->
+        <div class="glass-card rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4">
+          <p class="text-xs sm:text-sm text-slate-300">
+            Upewnij się, że odpowiedziałeś na wszystkie pytania przed wysłaniem pracy do <strong class="text-amber-400">@「👑」 CEO | PPL</strong>.
+          </p>
+          <div class="flex items-center gap-3 w-full sm:w-auto">
+            <button onclick="resetToStep1()"
+              class="px-4 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-extrabold text-slate-200 cursor-pointer transition">
+              Anuluj
+            </button>
+            <button onclick="submitCandidateExam()"
+              class="btn-ppl-red flex-1 sm:flex-initial px-7 py-3.5 rounded-xl font-black text-sm cursor-pointer">
+              📤 Wyślij egzamin
+            </button>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- KROK 3: POTWIERDZENIE WYSŁANIA -->
+      <div id="exam-step-3" class="hidden glass-card rounded-3xl p-8 sm:p-12 text-center">
+        <div class="w-20 h-20 mx-auto mb-5 rounded-3xl bg-gradient-to-br from-emerald-400 to-green-600 flex items-center justify-center text-4xl shadow-xl shadow-emerald-500/30">
+          🎉
+        </div>
+        <h2 class="text-2xl sm:text-3xl font-black text-white mb-2">Egzamin został wysłany!</h2>
+        <p id="done-desc" class="text-sm text-slate-300 max-w-lg mx-auto mb-6">
+          Twoje odpowiedzi zostały zapisane i przekazane do oceny przez CEO. Możesz także skopiować swoją pracę przyciskiem poniżej i wkleić ją w tickecie na Discordzie PPL.
+        </p>
+
+        <div class="inline-flex flex-wrap justify-center gap-6 px-6 py-4 rounded-2xl bg-slate-950/90 border border-slate-800 mb-7 text-sm">
+          <div><span class="text-slate-400">Kandydat:</span> <strong id="summary-nick" class="text-white"></strong></div>
+          <div><span class="text-slate-400">Czas pisania:</span> <strong id="summary-time" class="text-amber-400"></strong></div>
+          <div><span class="text-slate-400">Status:</span> <strong class="text-emerald-400">Oczekuje na ocenę CEO</strong></div>
+        </div>
+
+        <div class="flex flex-wrap justify-center gap-3">
+          <button onclick="copyCandidateAnswers()"
+            class="btn-ppl-red px-6 py-3.5 rounded-xl font-black text-sm cursor-pointer">
+            📋 Kopiuj moje odpowiedzi do ticketa
+          </button>
+          <button onclick="resetToStep1()"
+            class="px-6 py-3.5 rounded-xl bg-white hover:bg-slate-200 text-slate-950 font-black text-sm cursor-pointer transition">
+            ↩️ Powrót na start
+          </button>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- =========================================================
+         WIDOK 2: ADMIN PANEL — OCENA PRAC (UKRYTY DO WPISANIA 5687)
+    ========================================================= -->
+    <div id="view-grading" class="hidden space-y-6">
+
+      <!-- Karty KPI -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="glass-card rounded-2xl p-4 border-l-4 border-white">
+          <div class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">Wszystkie prace</div>
+          <div id="stat-total" class="text-2xl font-black text-white mt-1">0</div>
+        </div>
+        <div class="glass-card rounded-2xl p-4 border-l-4 border-amber-400">
+          <div class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">Do oceny</div>
+          <div id="stat-pending" class="text-2xl font-black text-amber-400 mt-1">0</div>
+        </div>
+        <div class="glass-card rounded-2xl p-4 border-l-4 border-emerald-400">
+          <div class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">Zdane (Nadano role)</div>
+          <div id="stat-passed" class="text-2xl font-black text-emerald-400 mt-1">0</div>
+        </div>
+        <div class="glass-card rounded-2xl p-4 border-l-4 border-red-500">
+          <div class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">Niezdane</div>
+          <div id="stat-failed" class="text-2xl font-black text-red-400 mt-1">0</div>
+        </div>
+      </div>
+
+      <!-- Filtry i wyszukiwarka -->
+      <div class="glass-card rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap gap-2">
+          <button onclick="setGradingFilter('all', this)" class="filter-chip px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-white text-slate-950 cursor-pointer">Wszystkie</button>
+          <button onclick="setGradingFilter('pending', this)" class="filter-chip px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-slate-800 text-slate-300 hover:bg-slate-700 cursor-pointer">Do oceny</button>
+          <button onclick="setGradingFilter('passed', this)" class="filter-chip px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-slate-800 text-slate-300 hover:bg-slate-700 cursor-pointer">Zdane</button>
+          <button onclick="setGradingFilter('failed', this)" class="filter-chip px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-slate-800 text-slate-300 hover:bg-slate-700 cursor-pointer">Niezdane</button>
+        </div>
+        <input id="grading-search" type="text" placeholder="🔍 Szukaj po nicku..." oninput="renderAdminSubmissionsList()"
+          class="w-full sm:w-64 px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs font-semibold text-white focus:outline-none focus:border-red-500" />
+      </div>
+
+      <!-- Lista prac + Arkusz oceny -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <div id="admin-submissions-list" class="lg:col-span-4 space-y-2.5 max-h-[75vh] overflow-y-auto pr-1"></div>
+        <div id="admin-grading-detail" class="lg:col-span-8 glass-card rounded-3xl p-6 sm:p-7"></div>
+      </div>
+
+    </div>
+
+    <!-- =========================================================
+         WIDOK 3: ADMIN PANEL — PYTANIA I WEBHOOK
+    ========================================================= -->
+    <div id="view-settings" class="hidden space-y-6">
+
+      <!-- Konfiguracja Discord Webhook -->
+      <div class="glass-card rounded-3xl p-6 sm:p-8">
+        <h2 class="text-lg font-black text-white mb-1">🔗 Discord Webhook (Automatyczne odbieranie prac)</h2>
+        <p class="text-xs sm:text-sm text-slate-400 mb-4">
+          Wklej adres Webhooka z prywatnego kanału administracji Discorda, aby napisane egzaminy przychodziły automatycznie.
+        </p>
+        <div class="flex flex-col sm:flex-row gap-3">
+          <input id="settings-webhook-url" type="url" placeholder="https://discord.com/api/webhooks/..."
+            class="flex-1 px-4 py-3 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:outline-none focus:border-red-500" />
+          <button onclick="saveWebhookFromSettings()"
+            class="btn-ppl-red px-5 py-3 rounded-xl text-xs font-black cursor-pointer">
+            💾 Zapisz Webhook
+          </button>
+          <button onclick="testWebhookFromSettings()"
+            class="px-5 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-extrabold text-white cursor-pointer transition">
+            🧪 Testuj
+          </button>
+        </div>
+      </div>
+
+      <!-- Edytor pytań -->
+      <div class="glass-card rounded-3xl p-6 sm:p-8 space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-4">
+          <div>
+            <h2 class="text-lg font-black text-white">⚙️ Edytor Pytań Egzaminacyjnych</h2>
+            <p class="text-xs text-slate-400">Dodawaj, edytuj lub usuwaj pytania dla przyszłych kandydatów.</p>
+          </div>
+          <button onclick="resetQuestionsToDefault()"
+            class="px-3.5 py-2 rounded-xl border border-red-500/40 text-red-400 hover:bg-red-500/10 text-xs font-bold cursor-pointer">
+            Przywróć domyślne
+          </button>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-sm font-extrabold text-white">Pytania Prawda / Fałsz</h3>
+            <button onclick="addSettingsQuestion('tf')"
+              class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-white cursor-pointer">
+              + Dodaj P/F
+            </button>
+          </div>
+          <div id="settings-tf-list" class="space-y-2.5"></div>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-sm font-extrabold text-white">Pytania słowne (otwarte)</h3>
+            <button onclick="addSettingsQuestion('open')"
+              class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-white cursor-pointer">
+              + Dodaj słowne
+            </button>
+          </div>
+          <div id="settings-open-list" class="space-y-2.5"></div>
+        </div>
+
+        <div class="pt-3 border-t border-white/10 flex justify-end">
+          <button onclick="saveSettingsQuestions()"
+            class="btn-ppl-red px-6 py-3 rounded-xl text-sm font-black cursor-pointer">
+            💾 Zapisz wszystkie pytania
+          </button>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- =========================================================
+       MODAL PIN DO ADMIN PANELU (BEZ ŻADNEJ PODPOWIEDZI KODU)
+  ========================================================= -->
+  <div id="pin-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+    <div class="glass-card rounded-3xl w-full max-w-md p-6 sm:p-7 border border-red-500/35">
+      <div class="flex items-center justify-between pb-4 mb-4 border-b border-white/10">
+        <div class="flex items-center gap-2.5">
+          <span class="text-xl">🔐</span>
+          <h3 class="text-base font-black text-white">Autoryzacja Admin Panelu</h3>
+        </div>
+        <button onclick="closePinModal()" class="text-slate-400 hover:text-white text-lg px-2 cursor-pointer">✕</button>
+      </div>
+
+      <p class="text-xs sm:text-sm text-slate-300 mb-4">
+        Wprowadź kod dostępu administratora, aby odblokować panel oceniania prac egzaminacyjnych PPL.
+      </p>
+
+      <label for="admin-pin-input" class="block text-xs font-extrabold uppercase tracking-wider text-slate-400 mb-1.5">
+        Kod dostępu
+      </label>
+      <input id="admin-pin-input" type="password" inputmode="numeric" maxlength="10" placeholder="••••"
+        onkeydown="if(event.key==='Enter') verifyAdminPin()"
+        class="w-full px-4 py-3.5 rounded-xl bg-slate-950 border border-slate-700 text-white text-center text-lg font-black tracking-[0.4em] focus:outline-none focus:border-red-500" />
+
+      <div id="pin-error-msg" class="hidden mt-3 text-xs font-bold text-red-400 text-center">
+        Nieprawidłowy kod dostępu.
+      </div>
+
+      <div class="flex justify-end gap-2.5 mt-6">
+        <button onclick="closePinModal()"
+          class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-extrabold text-slate-200 cursor-pointer">
+          Anuluj
+        </button>
+        <button onclick="verifyAdminPin()"
+          class="btn-ppl-red px-5 py-2.5 rounded-xl text-xs font-black cursor-pointer">
+          Odblokuj Panel
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL POTWIERDZENIA USUNIĘCIA PRACY
+  ========================================================= -->
+  <div id="delete-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+    <div class="glass-card rounded-3xl w-full max-w-md p-6 border border-red-500/40">
+      <h3 class="text-base font-black text-white mb-2">🗑️ Usuń pracę egzaminacyjną</h3>
+      <p class="text-sm text-slate-300 mb-5">
+        Czy na pewno chcesz trwale usunąć pracę użytkownika <strong id="delete-nick-label" class="text-white"></strong>?
+      </p>
+      <div class="flex justify-end gap-2.5">
+        <button onclick="closeDeleteModal()"
+          class="px-4 py-2 rounded-xl bg-slate-800 text-xs font-extrabold text-slate-200 cursor-pointer">
+          Anuluj
+        </button>
+        <button onclick="confirmDeleteWork()"
+          class="btn-ppl-red px-4 py-2 rounded-xl text-xs font-black cursor-pointer">
+          Usuń pracę
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST POWIADOMIEŃ -->
+  <div id="toast" class="toast-box glass-card rounded-2xl px-5 py-3.5 border-l-4 border-red-500 text-xs sm:text-sm font-extrabold text-white"></div>
+
+  <!-- =========================================================
+       LOGIKA JAVASCRIPT
+  ========================================================= -->
+  <script>
+    const ADMIN_ACCESS_CODE = '5687';
+    const DEFAULT_WEBHOOK_URL = '';
+
+    const KEYS = {
+      QUESTIONS: 'ppl_v3_questions',
+      SUBMISSIONS: 'ppl_v3_submissions',
+      WEBHOOK: 'ppl_v3_webhook'
+    };
+
+    const DEFAULT_QUESTIONS = {
+      tf: [
+        {
+          text: 'Po zdaniu egzaminu otrzymujesz rangę @「📋」 Trial Support | PPL oraz niebieską rolę @「💎」 Admin | PPL.',
+          correct: true
+        },
+        {
+          text: 'Posiadając rangę @「📋」 Trial Support | PPL możesz od razu samodzielnie odpowiadać na tickety.',
+          correct: false
+        },
+        {
+          text: 'Rolę @「🔰」 Admin Management | PPL dostaje się od rangi @「🔨」 Trial Moderator | PPL.',
+          correct: true
+        },
+        {
+          text: 'Sędzią meczowym (@「⚽」 Referee | PPL) można zostać od rangi @「🛡️」 Main Staff | PPL.',
+          correct: true
+        },
+        {
+          text: 'Na kanale „SUPERVISIOR” może przebywać każdy członek administracji bez względu na rangę.',
+          correct: false
+        },
+        {
+          text: 'Od rangi @「🔥」 Main Moderator | PPL można zostać @「⚖️」 Head Referee | PPL.',
+          correct: true
+        },
+        {
+          text: 'Jeśli kolega z Twojego klubu złamie regulamin czatu, możesz nie dawać mu upomnienia.',
+          correct: false
+        },
+        {
+          text: 'Screeny i informacje z prywatnych kanałów administracji można pokazywać zaufanym znajomym.',
+          correct: false
+        }
+      ],
+      open: [
+        {
+          text: 'Dwóch graczy zaczyna się wyzywać na czacie ogólnym po przegranym meczu. Jak dokładnie reagujesz krok po kroku?'
+        },
+        {
+          text: 'Dlaczego chcesz dołączyć do administracji PPL i zacząć od rangi @「📋」 Trial Support | PPL?'
+        },
+        {
+          text: 'Gracz pisze do Ciebie na prywatnej wiadomości (PW) w sprawie problemu ligowego zamiast otworzyć ticketa. Co mu odpowiadasz?'
+        },
+        {
+          text: 'Twój znajomy z serwera prosi Cię po znajomości o zdjęcie jego warna. Jak się zachowasz?'
+        },
+        {
+          text: 'Ile czasu dziennie możesz poświęcić na serwer PPL i czy masz wcześniejsze doświadczenie w administracji?'
+        }
+      ]
+    };
+
+    const INITIAL_SUBMISSIONS = [
+      {
+        id: 'work_demo_1',
+        nick: '@spoconyk3bci4',
+        discordId: '982341092837412011',
+        submittedAt: '11.12.2026, 19:40',
+        duration: '04:12',
+        status: 'pending',
+        comment: '',
+        tf: [
+          { q: DEFAULT_QUESTIONS.tf[0].text, correct: true, ans: true, pass: true },
+          { q: DEFAULT_QUESTIONS.tf[1].text, correct: false, ans: false, pass: true },
+          { q: DEFAULT_QUESTIONS.tf[2].text, correct: true, ans: true, pass: true },
+          { q: DEFAULT_QUESTIONS.tf[3].text, correct: true, ans: true, pass: true },
+          { q: DEFAULT_QUESTIONS.tf[4].text, correct: false, ans: false, pass: true },
+          { q: DEFAULT_QUESTIONS.tf[5].text, correct: true, ans: true, pass: true },
+          { q: DEFAULT_QUESTIONS.tf[6].text, correct: false, ans: false, pass: true },
+          { q: DEFAULT_QUESTIONS.tf[7].text, correct: false, ans: false, pass: true }
+        ],
+        open: [
+          {
+            q: DEFAULT_QUESTIONS.open[0].text,
+            ans: 'Najpierw upominam obu graczy na czacie, żeby zachowali kulturę. Jeśli nie przestają, nadaję warna lub mute i zapisuję screena dowodu dla administracji.',
+            pass: null,
+            note: ''
+          },
+          {
+            q: DEFAULT_QUESTIONS.open[1].text,
+            ans: 'Gram aktywnie w lidze PPL, znam zasady i chcę pomagać graczom oraz pilnować porządku na serwerze.',
+            pass: null,
+            note: ''
+          },
+          {
+            q: DEFAULT_QUESTIONS.open[2].text,
+            ans: 'Uprzejmie informuję go, że sprawy ligowe załatwiamy wyłącznie przez kanał ticketów, i kieruję go w odpowiednie miejsce.',
+            pass: null,
+            note: ''
+          },
+          {
+            q: DEFAULT_QUESTIONS.open[3].text,
+            ans: 'Odmawiam — regulamin obowiązuje każdego po równo i nie ma taryfy ulgowej dla znajomych.',
+            pass: null,
+            note: ''
+          },
+          {
+            q: DEFAULT_QUESTIONS.open[4].text,
+            ans: 'Około 2-3 godziny dziennie, szczególnie wieczorami podczas kolejek ligowych.',
+            pass: null,
+            note: ''
+          }
+        ]
+      }
+    ];
+
+    let questions = loadData(KEYS.QUESTIONS, DEFAULT_QUESTIONS);
+    let submissions = loadData(KEYS.SUBMISSIONS, INITIAL_SUBMISSIONS);
+    let webhookUrl = DEFAULT_WEBHOOK_URL || localStorage.getItem(KEYS.WEBHOOK) || '';
+
+    let isAdminUnlocked = false;
+    let activeAdminTab = 'grading';
+    let gradingFilter = 'all';
+    let selectedWorkId = submissions.length ? submissions[0].id : null;
+    let deleteTargetId = null;
+    let lastCompletedWork = null;
+
+    let examSession = {
+      nick: '',
+      discordId: '',
+      startedAt: null,
+      timerId: null,
+      tfAnswers: {},
+      openAnswers: {}
+    };
+
+    function loadData(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      const copy = JSON.parse(JSON.stringify(fallback));
+      try { localStorage.setItem(key, JSON.stringify(copy)); } catch (e) {}
+      return copy;
+    }
+
+    function saveData(key, val) {
+      try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
+    }
+
+    /* =========================================================
+       ADMIN PANEL: AUTORYZACJA KODEM 5687
+    ========================================================= */
+    function openPinModal() {
+      document.getElementById('admin-pin-input').value = '';
+      document.getElementById('pin-error-msg').classList.add('hidden');
+      const modal = document.getElementById('pin-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      setTimeout(() => document.getElementById('admin-pin-input').focus(), 80);
+    }
+
+    function closePinModal() {
+      const modal = document.getElementById('pin-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function verifyAdminPin() {
+      const entered = document.getElementById('admin-pin-input').value.trim();
+      if (entered === ADMIN_ACCESS_CODE) {
+        isAdminUnlocked = true;
+        closePinModal();
+        document.getElementById('floating-admin-trigger').classList.add('hidden');
+        document.getElementById('admin-topbar').classList.remove('hidden');
+        switchAdminView('grading');
+        showToast('Odblokowano Admin Panel CEO!');
+      } else {
+        document.getElementById('pin-error-msg').classList.remove('hidden');
+        document.getElementById('admin-pin-input').value = '';
+        document.getElementById('admin-pin-input').focus();
+      }
+    }
+
+    function lockAdminPanel() {
+      isAdminUnlocked = false;
+      document.getElementById('admin-topbar').classList.add('hidden');
+      document.getElementById('floating-admin-trigger').classList.remove('hidden');
+      document.getElementById('view-grading').classList.add('hidden');
+      document.getElementById('view-settings').classList.add('hidden');
+      document.getElementById('view-exam').classList.remove('hidden');
+      showToast('Zablokowano Admin Panel — wrócono do widoku kandydata.');
+    }
+
+    function switchAdminView(view) {
+      if (!isAdminUnlocked) return;
+      activeAdminTab = view;
+
+      document.getElementById('view-grading').classList.toggle('hidden', view !== 'grading');
+      document.getElementById('view-exam').classList.toggle('hidden', view !== 'exam');
+      document.getElementById('view-settings').classList.toggle('hidden', view !== 'settings');
+
+      const btnG = document.getElementById('admin-tab-grading');
+      const btnE = document.getElementById('admin-tab-exam');
+      const btnS = document.getElementById('admin-tab-settings');
+
+      [btnG, btnE, btnS].forEach(b => {
+        b.className = 'px-4 py-2 rounded-xl text-xs font-extrabold bg-slate-800 hover:bg-slate-700 text-slate-200 cursor-pointer transition';
+      });
+
+      const activeBtn = view === 'grading' ? btnG : view === 'exam' ? btnE : btnS;
+      activeBtn.className = 'px-4 py-2 rounded-xl text-xs font-extrabold bg-red-600 text-white shadow-lg shadow-red-600/30 cursor-pointer transition';
+
+      if (view === 'grading') renderGradingPanel();
+      if (view === 'settings') renderSettingsPanel();
+    }
+
+    /* =========================================================
+       KROK 1 -> KROK 2 -> KROK 3 (EGZAMIN KANDYDATA)
+    ========================================================= */
+    function startExam() {
+      const accepted = document.getElementById('reg-accept').checked;
+      const rawNick = document.getElementById('cand-nick').value.trim();
+      const rawId = document.getElementById('cand-discord-id').value.trim();
+      const errBox = document.getElementById('step1-error');
+
+      if (!accepted) {
+        errBox.textContent = '⚠️ Musisz przeczytać i zaznaczyć akceptację Regulaminu Rekrutacji i Administracji PPL!';
+        errBox.classList.remove('hidden');
+        return;
+      }
+
+      if (!rawNick) {
+        errBox.textContent = '⚠️ Wpisz swój nick z Discorda, aby rozpocząć egzamin!';
+        errBox.classList.remove('hidden');
+        document.getElementById('cand-nick').focus();
+        return;
+      }
+
+      errBox.classList.add('hidden');
+
+      examSession.nick = rawNick.startsWith('@') ? rawNick : '@' + rawNick;
+      examSession.discordId = rawId;
+      examSession.startedAt = Date.now();
+      examSession.tfAnswers = {};
+      examSession.openAnswers = {};
+
+      document.getElementById('live-cand-nick').textContent = examSession.nick;
+      renderCandidateQuestions();
+      startLiveTimer();
+
+      document.getElementById('exam-step-1').classList.add('hidden');
+      document.getElementById('exam-step-3').classList.add('hidden');
+      document.getElementById('exam-step-2').classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function resetToStep1() {
+      stopLiveTimer();
+      document.getElementById('exam-step-2').classList.add('hidden');
+      document.getElementById('exam-step-3').classList.add('hidden');
+      document.getElementById('exam-step-1').classList.remove('hidden');
+      document.getElementById('reg-accept').checked = false;
+      document.getElementById('step1-error').classList.add('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function startLiveTimer() {
+      stopLiveTimer();
+      const el = document.getElementById('live-timer');
+      el.textContent = '00:00';
+      examSession.timerId = setInterval(() => {
+        const diff = Math.floor((Date.now() - examSession.startedAt) / 1000);
+        const mm = String(Math.floor(diff / 60)).padStart(2, '0');
+        const ss = String(diff % 60).padStart(2, '0');
+        el.textContent = `${mm}:${ss}`;
+      }, 1000);
+    }
+
+    function stopLiveTimer() {
+      if (examSession.timerId) {
+        clearInterval(examSession.timerId);
+        examSession.timerId = null;
+      }
+    }
+
+    function renderCandidateQuestions() {
+      document.getElementById('tf-badge-count').textContent = `${questions.tf.length} pytań • ${questions.tf.length} pkt`;
+      document.getElementById('open-badge-count').textContent = `${questions.open.length} pytań • ${questions.open.length} pkt`;
+
+      const tfWrap = document.getElementById('tf-questions-list');
+      tfWrap.innerHTML = questions.tf.map((q, i) => `
+        <div class="p-4 sm:p-5 rounded-2xl bg-slate-950/85 border border-slate-800">
+          <div class="text-[11px] font-black uppercase tracking-wider text-red-400 mb-1.5">Pytanie ${i + 1} • Prawda / Fałsz</div>
+          <p class="text-sm sm:text-base font-bold text-white mb-4">${escapeHtml(q.text)}</p>
+          <div class="grid grid-cols-2 gap-3">
+            <button type="button" id="tf-opt-${i}-true" onclick="pickTf(${i}, true)"
+              class="tf-choice py-3 px-4 rounded-xl text-xs sm:text-sm font-black text-slate-300 cursor-pointer">
+              ✔ PRAWDA
+            </button>
+            <button type="button" id="tf-opt-${i}-false" onclick="pickTf(${i}, false)"
+              class="tf-choice py-3 px-4 rounded-xl text-xs sm:text-sm font-black text-slate-300 cursor-pointer">
+              ✖ FAŁSZ
+            </button>
+          </div>
+        </div>
+      `).join('');
+
+      const openWrap = document.getElementById('open-questions-list');
+      openWrap.innerHTML = questions.open.map((q, i) => `
+        <div class="p-4 sm:p-5 rounded-2xl bg-slate-950/85 border border-slate-800">
+          <div class="text-[11px] font-black uppercase tracking-wider text-amber-400 mb-1.5">Pytanie ${questions.tf.length + i + 1} • Pytanie słowne</div>
+          <p class="text-sm sm:text-base font-bold text-white mb-3">${escapeHtml(q.text)}</p>
+          <textarea rows="3" placeholder="Wpisz wyczerpującą odpowiedź..."
+            oninput="typeOpen(${i}, this.value)"
+            class="w-full px-4 py-3 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-red-500 transition"></textarea>
+        </div>
+      `).join('');
+
+      updateCandidateProgress();
+    }
+
+    function pickTf(idx, val) {
+      examSession.tfAnswers[idx] = val;
+      document.getElementById(`tf-opt-${idx}-true`).classList.toggle('active-true', val === true);
+      document.getElementById(`tf-opt-${idx}-false`).classList.toggle('active-false', val === false);
+      updateCandidateProgress();
+    }
+
+    function typeOpen(idx, val) {
+      examSession.openAnswers[idx] = val;
+      updateCandidateProgress();
+    }
+
+    function updateCandidateProgress() {
+      const total = questions.tf.length + questions.open.length;
+      let done = 0;
+      questions.tf.forEach((_, i) => { if (examSession.tfAnswers[i] !== undefined) done++; });
+      questions.open.forEach((_, i) => { if ((examSession.openAnswers[i] || '').trim().length > 0) done++; });
+
+      const pct = total ? Math.round((done / total) * 100) : 0;
+      document.getElementById('live-progress-label').textContent = `${done} / ${total} odpowiedzi`;
+      document.getElementById('live-progress-bar').style.width = `${pct}%`;
+    }
+
+    async function submitCandidateExam() {
+      const errBox = document.getElementById('step2-error');
+
+      for (let i = 0; i < questions.tf.length; i++) {
+        if (examSession.tfAnswers[i] === undefined) {
+          errBox.textContent = `⚠️ Zaznacz odpowiedź w pytaniu Prawda / Fałsz nr ${i + 1}.`;
+          errBox.classList.remove('hidden');
+          return;
+        }
+      }
+      for (let i = 0; i < questions.open.length; i++) {
+        if (!(examSession.openAnswers[i] || '').trim()) {
+          errBox.textContent = `⚠️ Wpisz odpowiedź słowną w pytaniu nr ${questions.tf.length + i + 1}.`;
+          errBox.classList.remove('hidden');
+          return;
+        }
+      }
+
+      errBox.classList.add('hidden');
+      const timeSpent = document.getElementById('live-timer').textContent;
+      stopLiveTimer();
+
+      const now = new Date();
+      const dateStr = now.toLocaleDateString('pl-PL') + ', ' + now.toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit' });
+
+      const workEntry = {
+        id: 'work_' + Date.now(),
+        nick: examSession.nick,
+        discordId: examSession.discordId,
+        submittedAt: dateStr,
+        duration: timeSpent,
+        status: 'pending',
+        comment: '',
+        tf: questions.tf.map((q, i) => ({
+          q: q.text,
+          correct: q.correct,
+          ans: examSession.tfAnswers[i],
+          pass: examSession.tfAnswers[i] === q.correct
+        })),
+        open: questions.open.map((q, i) => ({
+          q: q.text,
+          ans: examSession.openAnswers[i].trim(),
+          pass: null,
+          note: ''
+        }))
+      };
+
+      submissions.unshift(workEntry);
+      selectedWorkId = workEntry.id;
+      lastCompletedWork = workEntry;
+      saveData(KEYS.SUBMISSIONS, submissions);
+      updatePendingCounter();
+
+      let sentWebhook = false;
+      if (webhookUrl) {
+        sentWebhook = await postWorkToDiscord(workEntry);
+      }
+
+      document.getElementById('summary-nick').textContent = workEntry.nick;
+      document.getElementById('summary-time').textContent = workEntry.duration;
+      document.getElementById('done-desc').textContent = sentWebhook
+        ? 'Twoja praca została automatycznie wysłana na kanał administracji PPL! Możesz też skopiować odpowiedzi poniżej.'
+        : 'Twoja praca została zapisana w systemie PPL. Kliknij przycisk poniżej, aby skopiować swoje odpowiedzi i wkleić je w tickecie na Discordzie!';
+
+      document.getElementById('exam-step-2').classList.add('hidden');
+      document.getElementById('exam-step-3').classList.remove('hidden');
+      showToast(sentWebhook ? 'Wysłano egzamin na Discorda!' : 'Egzamin zapisany! Skopiuj odpowiedzi.');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    async function postWorkToDiscord(work) {
+      try {
+        const tfPts = work.tf.filter(x => x.pass).length;
+        const fields = [
+          { name: '👤 Kandydat', value: work.nick, inline: true },
+          { name: '⏱️ Czas', value: work.duration, inline: true },
+          { name: '📊 Prawda / Fałsz', value: `**${tfPts} / ${work.tf.length} pkt**`, inline: true },
+          ...work.open.map((item, idx) => ({
+            name: `📝 Pytanie słowne ${idx + 1}`,
+            value: `**${item.q}**\n${item.ans.slice(0, 900)}`,
+            inline: false
+          }))
+        ];
+        const res = await fetch(webhookUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            username: 'PPL Rekrutacja | Egzamin',
+            embeds: [{
+              title: '🇵🇱 Nowy Egzamin na Admina PPL',
+              color: 14427686,
+              fields,
+              footer: { text: `Wysłano: ${work.submittedAt}` }
+            }]
+          })
+        });
+        return res.ok;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function copyCandidateAnswers() {
+      if (!lastCompletedWork) return;
+      const tfTxt = lastCompletedWork.tf.map((x, i) => `${i + 1}. ${x.ans ? 'Prawda' : 'Fałsz'}`).join(' | ');
+      const openTxt = lastCompletedWork.open.map((x, i) => `**${i + 1}. ${x.q}**\n> ${x.ans}`).join('\n\n');
+      const full = `## 📋 EGZAMIN NA ADMINA PPL\n> 👤 **Kandydat:** ${lastCompletedWork.nick}\n> ⏱️ **Czas:** ${lastCompletedWork.duration}\n> ✅ **Prawda/Fałsz:** ${tfTxt}\n\n**Odpowiedzi słowne:**\n${openTxt}`;
+      copyToClipboard(full);
+      showToast('Skopiowano Twoje odpowiedzi do schowka!');
+    }
+
+    /* =========================================================
+       ADMIN PANEL: OCENIANIE PRAC
+    ========================================================= */
+    function updatePendingCounter() {
+      const count = submissions.filter(s => s.status === 'pending').length;
+      const el = document.getElementById('admin-pending-count');
+      if (el) el.textContent = count;
+    }
+
+    function getWorkScore(work) {
+      const total = work.tf.length + work.open.length;
+      let pts = 0;
+      work.tf.forEach(x => { if (x.pass === true) pts++; });
+      work.open.forEach(x => { if (x.pass === true) pts++; });
+      return { pts, total };
+    }
+
+    function renderGradingPanel() {
+      const total = submissions.length;
+      const pending = submissions.filter(s => s.status === 'pending').length;
+      const passed = submissions.filter(s => s.status === 'passed').length;
+      const failed = submissions.filter(s => s.status === 'failed').length;
+
+      document.getElementById('stat-total').textContent = total;
+      document.getElementById('stat-pending').textContent = pending;
+      document.getElementById('stat-passed').textContent = passed;
+      document.getElementById('stat-failed').textContent = failed;
+      updatePendingCounter();
+
+      renderAdminSubmissionsList();
+      renderAdminGradingDetail();
+    }
+
+    function setGradingFilter(f, btn) {
+      gradingFilter = f;
+      document.querySelectorAll('.filter-chip').forEach(b => {
+        b.className = 'filter-chip px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-slate-800 text-slate-300 hover:bg-slate-700 cursor-pointer';
+      });
+      btn.className = 'filter-chip px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-white text-slate-950 cursor-pointer';
+      renderAdminSubmissionsList();
+    }
+
+    function renderAdminSubmissionsList() {
+      const wrap = document.getElementById('admin-submissions-list');
+      const q = (document.getElementById('grading-search').value || '').trim().toLowerCase();
+
+      const list = submissions.filter(s => {
+        const okStatus = gradingFilter === 'all' || s.status === gradingFilter;
+        const okNick = !q || s.nick.toLowerCase().includes(q);
+        return okStatus && okNick;
+      });
+
+      if (!list.length) {
+        wrap.innerHTML = `<div class="glass-card rounded-2xl p-6 text-center text-xs text-slate-400">Brak prac w tym filtrze.</div>`;
+        return;
+      }
+
+      wrap.innerHTML = list.map(work => {
+        const { pts, total } = getWorkScore(work);
+        const isSel = work.id === selectedWorkId;
+        const badges = {
+          pending: `<span class="px-2 py-0.5 rounded-full text-[10px] font-black uppercase bg-amber-500/20 text-amber-300 border border-amber-500/40">Do oceny</span>`,
+          passed: `<span class="px-2 py-0.5 rounded-full text-[10px] font-black uppercase bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">Zdany</span>`,
+          failed: `<span class="px-2 py-0.5 rounded-full text-[10px] font-black uppercase bg-red-500/20 text-red-300 border border-red-500/40">Niezdany</span>`
+        };
+
+        return `
+          <div onclick="selectWork('${work.id}')"
+            class="glass-card rounded-2xl p-4 cursor-pointer transition ${isSel ? 'border-red-500 ring-1 ring-red-500/50 bg-slate-900' : 'hover:border-slate-600'}">
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <span class="font-black text-sm text-white truncate">${escapeHtml(work.nick)}</span>
+              ${badges[work.status] || badges.pending}
+            </div>
+            <div class="flex items-center justify-between text-[11px] text-slate-400">
+              <span>🕒 ${escapeHtml(work.submittedAt)}</span>
+              <strong class="text-white">${pts} / ${total} pkt</strong>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function selectWork(id) {
+      selectedWorkId = id;
+      renderAdminSubmissionsList();
+      renderAdminGradingDetail();
+    }
+
+    function renderAdminGradingDetail() {
+      const box = document.getElementById('admin-grading-detail');
+      const work = submissions.find(s => s.id === selectedWorkId);
+
+      if (!work) {
+        box.innerHTML = `<div class="text-center py-16 text-sm text-slate-400">Wybierz pracę kandydata z listy po lewej stronie.</div>`;
+        return;
+      }
+
+      const { pts, total } = getWorkScore(work);
+
+      const tfHtml = work.tf.map((item, idx) => `
+        <div class="p-4 rounded-2xl bg-slate-950/90 border border-slate-800 space-y-2">
+          <div class="flex flex-wrap items-start justify-between gap-2">
+            <span class="text-xs sm:text-sm font-bold text-white flex-1">${idx + 1}. ${escapeHtml(item.q)}</span>
+            <div class="flex gap-1.5">
+              <button onclick="gradeTf('${work.id}', ${idx}, true)"
+                class="px-2.5 py-1 rounded-lg text-xs font-extrabold border cursor-pointer ${item.pass === true ? 'bg-emerald-500/20 border-emerald-500 text-emerald-300' : 'bg-slate-900 border-slate-700 text-slate-400'}">
+                ✔ Zalicz
+              </button>
+              <button onclick="gradeTf('${work.id}', ${idx}, false)"
+                class="px-2.5 py-1 rounded-lg text-xs font-extrabold border cursor-pointer ${item.pass === false ? 'bg-red-500/20 border-red-500 text-red-300' : 'bg-slate-900 border-slate-700 text-slate-400'}">
+                ✖ Odrzuć
+              </button>
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-4 text-xs text-slate-400">
+            <span>Odpowiedź: <strong class="${item.ans === item.correct ? 'text-emerald-400' : 'text-red-400'}">${item.ans ? 'PRAWDA' : 'FAŁSZ'}</strong></span>
+            <span>Poprawna: <strong class="text-white">${item.correct ? 'PRAWDA' : 'FAŁSZ'}</strong></span>
+          </div>
+        </div>
+      `).join('');
+
+      const openHtml = work.open.map((item, idx) => `
+        <div class="p-4 rounded-2xl bg-slate-950/90 border border-slate-800 space-y-2.5">
+          <div class="flex flex-wrap items-start justify-between gap-2">
+            <span class="text-xs sm:text-sm font-bold text-white flex-1">${work.tf.length + idx + 1}. ${escapeHtml(item.q)}</span>
+            <div class="flex gap-1.5">
+              <button onclick="gradeOpen('${work.id}', ${idx}, true)"
+                class="px-3 py-1 rounded-lg text-xs font-extrabold border cursor-pointer ${item.pass === true ? 'bg-emerald-500/20 border-emerald-500 text-emerald-300' : 'bg-slate-900 border-slate-700 text-slate-400'}">
+                ✔ Zalicz (+1 pkt)
+              </button>
+              <button onclick="gradeOpen('${work.id}', ${idx}, false)"
+                class="px-3 py-1 rounded-lg text-xs font-extrabold border cursor-pointer ${item.pass === false ? 'bg-red-500/20 border-red-500 text-red-300' : 'bg-slate-900 border-slate-700 text-slate-400'}">
+                ✖ Nie zalicz (0 pkt)
+              </button>
+            </div>
+          </div>
+          <div class="p-3.5 rounded-xl bg-slate-900 border border-slate-800 text-xs sm:text-sm text-slate-200 whitespace-pre-wrap">${escapeHtml(item.ans)}</div>
+          <input type="text" placeholder="Notatka oceniającego (opcjonalnie)..." value="${escapeHtml(item.note || '')}"
+            oninput="updateOpenNote('${work.id}', ${idx}, this.value)"
+            class="w-full px-3 py-2 rounded-lg bg-slate-900/70 border border-slate-800 text-xs text-slate-300 focus:outline-none focus:border-red-500" />
+        </div>
+      `).join('');
+
+      const announcement = work.status !== 'pending' ? createDiscordPost(work, pts, total) : '';
+
+      box.innerHTML = `
+        <div class="flex flex-wrap items-start justify-between gap-4 pb-5 mb-5 border-b border-white/10">
+          <div>
+            <div class="flex flex-wrap items-center gap-2 mb-1">
+              <h2 class="text-xl font-black text-white">${escapeHtml(work.nick)}</h2>
+              ${work.status === 'passed' ? '<span class="discord-role role-trial-green">@「📋」 Trial Support | PPL</span><span class="discord-role role-admin-blue">@「💎」 Admin | PPL</span>' : ''}
+            </div>
+            <div class="text-xs text-slate-400 flex flex-wrap gap-4">
+              <span>📅 Wysłano: <strong class="text-slate-200">${escapeHtml(work.submittedAt)}</strong></span>
+              <span>⏱️ Czas: <strong class="text-slate-200">${escapeHtml(work.duration)}</strong></span>
+              ${work.discordId ? `<span>🆔 ID: <code>${escapeHtml(work.discordId)}</code></span>` : ''}
+            </div>
+          </div>
+          <div class="px-4 py-2.5 rounded-2xl bg-slate-950 border border-slate-700 text-center">
+            <div class="text-xl font-black text-amber-400">${pts} / ${total}</div>
+            <div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Punktów</div>
+          </div>
+        </div>
+
+        <div class="space-y-6">
+          <div>
+            <h3 class="text-xs font-black uppercase tracking-wider text-red-400 mb-3">Część 1: Prawda / Fałsz</h3>
+            <div class="space-y-2.5">${tfHtml}</div>
+          </div>
+
+          <div>
+            <h3 class="text-xs font-black uppercase tracking-wider text-amber-400 mb-3">Część 2: Pytania słowne (do oceny ręcznej)</h3>
+            <div class="space-y-2.5">${openHtml}</div>
+          </div>
+
+          <div class="pt-4 border-t border-white/10 space-y-4">
+            <div>
+              <label class="block text-xs font-extrabold uppercase tracking-wider text-slate-400 mb-1.5">Komentarz końcowy CEO</label>
+              <textarea rows="2" placeholder="np. Świetne odpowiedzi sytuacyjne, witamy w sztabie PPL!"
+                oninput="updateWorkComment('${work.id}', this.value)"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs sm:text-sm text-white focus:outline-none focus:border-red-500">${escapeHtml(work.comment || '')}</textarea>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div class="flex flex-wrap gap-2.5">
+                <button onclick="setWorkDecision('${work.id}', 'passed')"
+                  class="px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black shadow-lg shadow-emerald-600/30 cursor-pointer transition">
+                  ✅ ZDAŁ — Nadaj @「📋」 Trial Support + @「💎」 Admin
+                </button>
+                <button onclick="setWorkDecision('${work.id}', 'failed')"
+                  class="btn-ppl-red px-5 py-3 rounded-xl text-xs font-black cursor-pointer">
+                  ❌ NIE ZDAŁ — Odrzuć
+                </button>
+              </div>
+              <button onclick="askDeleteWork('${work.id}')"
+                class="px-3.5 py-2.5 rounded-xl border border-red-500/40 text-red-400 hover:bg-red-500/10 text-xs font-bold cursor-pointer">
+                🗑️ Usuń
+              </button>
+            </div>
+          </div>
+
+          ${work.status !== 'pending' ? `
+            <div class="p-4 rounded-2xl bg-slate-950 border border-sky-500/35 space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-extrabold text-sky-400">📢 Gotowe ogłoszenie wyniku na Discorda</span>
+                <button onclick="copyDiscordPost()"
+                  class="px-3.5 py-1.5 rounded-lg bg-white hover:bg-slate-200 text-slate-950 text-xs font-black cursor-pointer">
+                  📋 Kopiuj na Discorda
+                </button>
+              </div>
+              <pre id="discord-post-box" class="p-3 rounded-xl bg-black/60 border border-slate-800 text-xs text-slate-200 whitespace-pre-wrap font-mono">${escapeHtml(announcement)}</pre>
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    function gradeTf(id, idx, val) {
+      const w = submissions.find(s => s.id === id);
+      if (!w) return;
+      w.tf[idx].pass = val;
+      saveData(KEYS.SUBMISSIONS, submissions);
+      renderGradingPanel();
+    }
+
+    function gradeOpen(id, idx, val) {
+      const w = submissions.find(s => s.id === id);
+      if (!w) return;
+      w.open[idx].pass = val;
+      saveData(KEYS.SUBMISSIONS, submissions);
+      renderGradingPanel();
+    }
+
+    function updateOpenNote(id, idx, val) {
+      const w = submissions.find(s => s.id === id);
+      if (!w) return;
+      w.open[idx].note = val;
+      saveData(KEYS.SUBMISSIONS, submissions);
+    }
+
+    function updateWorkComment(id, val) {
+      const w = submissions.find(s => s.id === id);
+      if (!w) return;
+      w.comment = val;
+      saveData(KEYS.SUBMISSIONS, submissions);
+    }
+
+    function setWorkDecision(id, status) {
+      const w = submissions.find(s => s.id === id);
+      if (!w) return;
+      w.status = status;
+      saveData(KEYS.SUBMISSIONS, submissions);
+      renderGradingPanel();
+      showToast(status === 'passed' ? `Zatwierdzono ZDANIE dla ${w.nick}!` : `Oznaczono egzamin ${w.nick} jako NIEZDANY.`);
+    }
+
+    function createDiscordPost(work, pts, total) {
+      const cmt = (work.comment || '').trim() ? `\n> 💬 **Komentarz:** ${work.comment.trim()}` : '';
+      if (work.status === 'passed') {
+        return `## 🎉 WYNIK EGZAMINU ADMINISTRACJI PPL\n\n> 👑 **Sprawdzał:** @kaczor7079 (@「👑」 CEO | PPL)\n> 👤 **Kandydat:** ${work.nick}\n> 📊 **Wynik:** \`${pts} / ${total} pkt\` — **ZDANY** ✅\n> 🎖️ **Przyznane role:** @「📋」 Trial Support | PPL oraz @「💎」 Admin | PPL${cmt}\n\nGratulacje i witamy w sztabie **Polish Professional League**! 🇵🇱`;
+      }
+      return `## 📋 WYNIK EGZAMINU ADMINISTRACJI PPL\n\n> 👑 **Sprawdzał:** @kaczor7079 (@「👑」 CEO | PPL)\n> 👤 **Kandydat:** ${work.nick}\n> 📊 **Wynik:** \`${pts} / ${total} pkt\` — **NIEZDANY** ❌${cmt}\n\nPowodzenia w kolejnej rekrutacji!`;
+    }
+
+    function copyDiscordPost() {
+      const el = document.getElementById('discord-post-box');
+      if (!el) return;
+      copyToClipboard(el.textContent);
+      showToast('Skopiowano ogłoszenie do schowka!');
+    }
+
+    function askDeleteWork(id) {
+      const w = submissions.find(s => s.id === id);
+      if (!w) return;
+      deleteTargetId = id;
+      document.getElementById('delete-nick-label').textContent = w.nick;
+      const m = document.getElementById('delete-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function closeDeleteModal() {
+      const m = document.getElementById('delete-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    function confirmDeleteWork() {
+      if (!deleteTargetId) return;
+      submissions = submissions.filter(s => s.id !== deleteTargetId);
+      if (selectedWorkId === deleteTargetId) {
+        selectedWorkId = submissions.length ? submissions[0].id : null;
+      }
+      deleteTargetId = null;
+      saveData(KEYS.SUBMISSIONS, submissions);
+      closeDeleteModal();
+      renderGradingPanel();
+      showToast('Usunięto pracę.');
+    }
+
+    /* =========================================================
+       ADMIN PANEL: EDYTOR PYTAŃ I WEBHOOK
+    ========================================================= */
+    let draftQ = null;
+
+    function renderSettingsPanel() {
+      document.getElementById('settings-webhook-url').value = webhookUrl;
+      draftQ = JSON.parse(JSON.stringify(questions));
+      drawSettingsQuestions();
+    }
+
+    function drawSettingsQuestions() {
+      document.getElementById('settings-tf-list').innerHTML = draftQ.tf.map((q, i) => `
+        <div class="flex flex-col sm:flex-row gap-2">
+          <input type="text" value="${escapeHtml(q.text)}" oninput="draftQ.tf[${i}].text = this.value"
+            class="flex-1 px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white" />
+          <div class="flex gap-2">
+            <select onchange="draftQ.tf[${i}].correct = (this.value === 'true')"
+              class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs font-bold text-white">
+              <option value="true" ${q.correct ? 'selected' : ''}>Prawda</option>
+              <option value="false" ${!q.correct ? 'selected' : ''}>Fałsz</option>
+            </select>
+            <button onclick="removeSettingsQ('tf', ${i})"
+              class="px-3 py-2 rounded-xl bg-red-950/50 border border-red-500/40 text-red-400 text-xs font-bold cursor-pointer">✕</button>
+          </div>
+        </div>
+      `).join('');
+
+      document.getElementById('settings-open-list').innerHTML = draftQ.open.map((q, i) => `
+        <div class="flex gap-2">
+          <input type="text" value="${escapeHtml(q.text)}" oninput="draftQ.open[${i}].text = this.value"
+            class="flex-1 px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white" />
+          <button onclick="removeSettingsQ('open', ${i})"
+            class="px-3 py-2 rounded-xl bg-red-950/50 border border-red-500/40 text-red-400 text-xs font-bold cursor-pointer">✕</button>
+        </div>
+      `).join('');
+    }
+
+    function addSettingsQuestion(type) {
+      if (type === 'tf') draftQ.tf.push({ text: 'Nowe pytanie Prawda / Fałsz...', correct: true });
+      else draftQ.open.push({ text: 'Nowe pytanie słowne...' });
+      drawSettingsQuestions();
+    }
+
+    function removeSettingsQ(type, idx) {
+      if (draftQ[type].length <= 1) {
+        showToast('Musi zostać przynajmniej 1 pytanie.');
+        return;
+      }
+      draftQ[type].splice(idx, 1);
+      drawSettingsQuestions();
+    }
+
+    function resetQuestionsToDefault() {
+      draftQ = JSON.parse(JSON.stringify(DEFAULT_QUESTIONS));
+      drawSettingsQuestions();
+      showToast('Przywrócono domyślne pytania (kliknij Zapisz).');
+    }
+
+    function saveSettingsQuestions() {
+      questions = JSON.parse(JSON.stringify(draftQ));
+      saveData(KEYS.QUESTIONS, questions);
+      showToast('Zapisano nowe pytania egzaminacyjne!');
+    }
+
+    function saveWebhookFromSettings() {
+      const val = document.getElementById('settings-webhook-url').value.trim();
+      webhookUrl = val;
+      try { localStorage.setItem(KEYS.WEBHOOK, val); } catch (e) {}
+      showToast(val ? 'Zapisano link Discord Webhooka!' : 'Wyczyszczono link Webhooka.');
+    }
+
+    async function testWebhookFromSettings() {
+      const val = document.getElementById('settings-webhook-url').value.trim();
+      if (!val) {
+        showToast('Wklej najpierw link Webhooka.');
+        return;
+      }
+      try {
+        const res = await fetch(val, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            username: 'PPL Rekrutacja | Test',
+            content: '✅ **Połączenie z systemem egzaminacyjnym PPL działa!**'
+          })
+        });
+        showToast(res.ok ? 'Wysłano test na Discorda!' : 'Błąd połączenia z Webhookiem.');
+      } catch (e) {
+        showToast('Nie udało się wysłać wiadomości testowej.');
+      }
+    }
+
+    /* =========================================================
+       POMOCNICZE
+    ========================================================= */
+    function copyToClipboard(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+    }
+
+    let toastTimeout = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => el.classList.remove('show'), 3000);
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    updatePendingCounter();
+  </script>
+</body>
+</html>
